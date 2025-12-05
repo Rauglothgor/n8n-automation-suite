@@ -1,0 +1,68 @@
+{
+  "name": "Notification Template",
+  "description": "Trigger with formatted notification output (configure your notification service)",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "notification-trigger",
+        "responseMode": "onReceived",
+        "options": {}
+      },
+      "id": "webhook-trigger",
+      "name": "Webhook Trigger",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 1,
+      "position": [250, 300],
+      "webhookId": "notification-trigger"
+    },
+    {
+      "parameters": {
+        "jsCode": "// Format notification message\nconst items = $input.all();\nconst notifications = [];\n\nfor (const item of items) {\n  const data = item.json;\n  \n  // Build notification payload\n  const notification = {\n    title: data.title || 'Notification',\n    message: data.message || data.body || 'No message provided',\n    priority: data.priority || 'normal',\n    timestamp: new Date().toISOString(),\n    metadata: {\n      source: data.source || 'n8n-webhook',\n      type: data.type || 'info'\n    }\n  };\n  \n  // Add optional fields\n  if (data.url) {\n    notification.actionUrl = data.url;\n  }\n  \n  if (data.tags) {\n    notification.tags = Array.isArray(data.tags) ? data.tags : [data.tags];\n  }\n  \n  // Format for different channels\n  notification.formatted = {\n    slack: `*${notification.title}*\\n${notification.message}`,\n    email: `<h2>${notification.title}</h2><p>${notification.message}</p>`,\n    plain: `${notification.title}: ${notification.message}`\n  };\n  \n  notifications.push({ json: notification });\n}\n\nreturn notifications;"
+      },
+      "id": "format-notification",
+      "name": "Format Notification",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [470, 300]
+    },
+    {
+      "parameters": {
+        "jsCode": "// Log notification (replace with actual notification service)\n// This is a placeholder - connect to Slack, Email, Discord, etc.\n\nconst items = $input.all();\nconst results = [];\n\nfor (const item of items) {\n  const notification = item.json;\n  \n  // Log what would be sent\n  console.log('Would send notification:', notification.title);\n  \n  // Return success status\n  results.push({\n    json: {\n      sent: true,\n      title: notification.title,\n      priority: notification.priority,\n      timestamp: notification.timestamp,\n      // In a real workflow, you'd connect this to:\n      // - Slack node\n      // - Email node\n      // - Discord node\n      // - Push notification service\n      // - SMS service\n      note: 'Configure a notification service node here'\n    }\n  });\n}\n\nreturn results;"
+      },
+      "id": "send-notification",
+      "name": "Send Notification",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [690, 300]
+    }
+  ],
+  "connections": {
+    "Webhook Trigger": {
+      "main": [
+        [
+          {
+            "node": "Format Notification",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Format Notification": {
+      "main": [
+        [
+          {
+            "node": "Send Notification",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "staticData": null
+}

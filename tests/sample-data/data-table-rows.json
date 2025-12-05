@@ -1,0 +1,75 @@
+{
+  "description": "Sample data table rows for testing",
+  "schema": {
+    "id": "string required",
+    "name": "string required",
+    "email": "string",
+    "status": "string",
+    "priority": "number",
+    "createdAt": "date",
+    "metadata": "object"
+  },
+  "rows": [
+    {
+      "id": "row-001",
+      "name": "First Entry",
+      "email": "first@example.com",
+      "status": "active",
+      "priority": 1,
+      "createdAt": "2024-01-01T00:00:00Z",
+      "metadata": {
+        "source": "import",
+        "version": 1
+      }
+    },
+    {
+      "id": "row-002",
+      "name": "Second Entry",
+      "email": "second@example.com",
+      "status": "pending",
+      "priority": 2,
+      "createdAt": "2024-01-02T00:00:00Z",
+      "metadata": {
+        "source": "api",
+        "version": 1
+      }
+    },
+    {
+      "id": "row-003",
+      "name": "Third Entry",
+      "email": "third@example.com",
+      "status": "active",
+      "priority": 1,
+      "createdAt": "2024-01-03T00:00:00Z",
+      "metadata": {
+        "source": "manual",
+        "version": 2
+      }
+    },
+    {
+      "id": "row-004",
+      "name": "Fourth Entry",
+      "email": null,
+      "status": "inactive",
+      "priority": 5,
+      "createdAt": "2024-01-04T00:00:00Z",
+      "metadata": {
+        "source": "import",
+        "version": 1,
+        "flags": ["high-priority", "review-needed"]
+      }
+    },
+    {
+      "id": "row-005",
+      "name": "Fifth Entry",
+      "email": "fifth@example.com",
+      "status": "active",
+      "priority": 3,
+      "createdAt": "2024-01-05T00:00:00Z",
+      "metadata": {
+        "source": "api",
+        "version": 1
+      }
+    }
+  ]
+}

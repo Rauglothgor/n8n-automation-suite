@@ -1,0 +1,91 @@
+{
+  "name": "Data Processing Template",
+  "description": "Webhook trigger with data transformation and storage",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "data-processor",
+        "responseMode": "lastNode",
+        "options": {}
+      },
+      "id": "webhook-trigger",
+      "name": "Webhook Trigger",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 1,
+      "position": [250, 300],
+      "webhookId": "data-processor"
+    },
+    {
+      "parameters": {
+        "jsCode": "// Validate and transform incoming data\nconst items = $input.all();\nconst results = [];\n\nfor (const item of items) {\n  const data = item.json;\n  \n  // Validate required fields\n  if (!data.name) {\n    throw new Error('Missing required field: name');\n  }\n  \n  // Transform the data\n  const transformed = {\n    id: data.id || `item-${Date.now()}`,\n    name: String(data.name).trim(),\n    email: data.email ? String(data.email).toLowerCase() : null,\n    metadata: {\n      source: 'webhook',\n      receivedAt: new Date().toISOString(),\n      originalFields: Object.keys(data)\n    }\n  };\n  \n  // Add any additional fields\n  if (data.tags && Array.isArray(data.tags)) {\n    transformed.tags = data.tags;\n  }\n  \n  if (data.priority) {\n    transformed.priority = parseInt(data.priority, 10) || 0;\n  }\n  \n  results.push({ json: transformed });\n}\n\nreturn results;"
+      },
+      "id": "transform-data",
+      "name": "Transform Data",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [470, 300]
+    },
+    {
+      "parameters": {
+        "jsCode": "// Filter and categorize data\nconst items = $input.all();\nconst valid = [];\nconst flagged = [];\n\nfor (const item of items) {\n  const data = item.json;\n  \n  // Categorize based on priority\n  if (data.priority && data.priority >= 5) {\n    flagged.push(item);\n  } else {\n    valid.push(item);\n  }\n}\n\n// Return valid items (you could also route flagged items differently)\nreturn valid.length > 0 ? valid : [{ json: { message: 'No valid items' } }];"
+      },
+      "id": "filter-data",
+      "name": "Filter Data",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [690, 300]
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ { success: true, processed: $json, count: $('Filter Data').all().length } }}",
+        "options": {}
+      },
+      "id": "respond-webhook",
+      "name": "Respond to Webhook",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1,
+      "position": [910, 300]
+    }
+  ],
+  "connections": {
+    "Webhook Trigger": {
+      "main": [
+        [
+          {
+            "node": "Transform Data",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Transform Data": {
+      "main": [
+        [
+          {
+            "node": "Filter Data",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Filter Data": {
+      "main": [
+        [
+          {
+            "node": "Respond to Webhook",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "staticData": null
+}

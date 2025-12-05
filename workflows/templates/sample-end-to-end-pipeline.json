@@ -1,0 +1,154 @@
+{
+  "name": "Sample End-to-End Pipeline",
+  "description": "Complete pipeline: Trigger -> Fetch API -> Transform -> Store -> Notify",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "pipeline-trigger",
+        "responseMode": "lastNode",
+        "options": {}
+      },
+      "id": "webhook-trigger",
+      "name": "Webhook Trigger",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 1,
+      "position": [250, 300],
+      "webhookId": "pipeline-trigger"
+    },
+    {
+      "parameters": {
+        "jsCode": "// Prepare API request based on input\nconst items = $input.all();\nconst requests = [];\n\nfor (const item of items) {\n  const data = item.json;\n  \n  // Build request configuration\n  // In a real workflow, you'd use the HTTP Request node\n  const request = {\n    endpoint: data.apiEndpoint || 'https://jsonplaceholder.typicode.com/posts/1',\n    method: data.method || 'GET',\n    headers: data.headers || {},\n    params: data.params || {},\n    requestedAt: new Date().toISOString()\n  };\n  \n  requests.push({ json: request });\n}\n\nreturn requests;"
+      },
+      "id": "prepare-request",
+      "name": "Prepare Request",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [470, 300]
+    },
+    {
+      "parameters": {
+        "jsCode": "// Simulate API fetch (replace with HTTP Request node in production)\nconst items = $input.all();\nconst results = [];\n\nfor (const item of items) {\n  const request = item.json;\n  \n  // Simulated API response\n  // In production, use the HTTP Request node instead\n  const apiResponse = {\n    id: 1,\n    title: 'Sample Data from API',\n    body: 'This is simulated data. Replace this node with an HTTP Request node.',\n    userId: 1,\n    fetchedAt: new Date().toISOString(),\n    source: request.endpoint\n  };\n  \n  results.push({ json: apiResponse });\n}\n\nreturn results;"
+      },
+      "id": "fetch-data",
+      "name": "Fetch External Data",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [690, 300]
+    },
+    {
+      "parameters": {
+        "jsCode": "// Transform the fetched data\nconst items = $input.all();\nconst transformed = [];\n\nfor (const item of items) {\n  const data = item.json;\n  \n  // Transform and enrich the data\n  const record = {\n    // Core data\n    id: `record-${data.id}-${Date.now()}`,\n    title: data.title,\n    content: data.body,\n    \n    // Metadata\n    metadata: {\n      originalId: data.id,\n      source: data.source || 'api',\n      fetchedAt: data.fetchedAt,\n      transformedAt: new Date().toISOString(),\n      pipelineVersion: '1.0'\n    },\n    \n    // Computed fields\n    contentLength: data.body ? data.body.length : 0,\n    wordCount: data.body ? data.body.split(/\\s+/).length : 0,\n    \n    // Status\n    status: 'processed',\n    version: 1\n  };\n  \n  transformed.push({ json: record });\n}\n\nreturn transformed;"
+      },
+      "id": "transform-data",
+      "name": "Transform Data",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [910, 300]
+    },
+    {
+      "parameters": {
+        "jsCode": "// Store data (simulated - replace with database node)\nconst items = $input.all();\nconst stored = [];\n\nfor (const item of items) {\n  const record = item.json;\n  \n  // Simulate storage operation\n  // In production, use:\n  // - Postgres/MySQL node\n  // - MongoDB node\n  // - Airtable node\n  // - Google Sheets node\n  // - n8n Data Tables\n  \n  const storageResult = {\n    success: true,\n    recordId: record.id,\n    storedAt: new Date().toISOString(),\n    storage: {\n      type: 'simulated',\n      note: 'Replace with actual storage node'\n    },\n    record: record\n  };\n  \n  stored.push({ json: storageResult });\n}\n\nreturn stored;"
+      },
+      "id": "store-data",
+      "name": "Store Data",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [1130, 300]
+    },
+    {
+      "parameters": {
+        "jsCode": "// Prepare notification\nconst items = $input.all();\nconst notifications = [];\n\nfor (const item of items) {\n  const result = item.json;\n  \n  // Build notification\n  const notification = {\n    title: 'Pipeline Completed',\n    message: `Record ${result.recordId} processed and stored successfully`,\n    details: {\n      recordId: result.recordId,\n      storedAt: result.storedAt,\n      recordTitle: result.record?.title\n    },\n    // This would be sent to your notification service\n    channels: ['log'],\n    priority: 'normal'\n  };\n  \n  notifications.push({ json: notification });\n}\n\n// Log the notification\nfor (const n of notifications) {\n  console.log('Pipeline notification:', n.json.title, '-', n.json.message);\n}\n\nreturn notifications;"
+      },
+      "id": "notify",
+      "name": "Send Notification",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [1350, 300]
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ { success: true, pipeline: 'completed', recordId: $json.details?.recordId, message: $json.message, timestamp: new Date().toISOString() } }}",
+        "options": {}
+      },
+      "id": "respond-webhook",
+      "name": "Respond to Webhook",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1,
+      "position": [1570, 300]
+    }
+  ],
+  "connections": {
+    "Webhook Trigger": {
+      "main": [
+        [
+          {
+            "node": "Prepare Request",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Prepare Request": {
+      "main": [
+        [
+          {
+            "node": "Fetch External Data",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Fetch External Data": {
+      "main": [
+        [
+          {
+            "node": "Transform Data",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Transform Data": {
+      "main": [
+        [
+          {
+            "node": "Store Data",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Store Data": {
+      "main": [
+        [
+          {
+            "node": "Send Notification",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Send Notification": {
+      "main": [
+        [
+          {
+            "node": "Respond to Webhook",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "staticData": null
+}

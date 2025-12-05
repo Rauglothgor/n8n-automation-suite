@@ -1,0 +1,45 @@
+{
+  "description": "Sample HTTP request payload for testing workflows",
+  "requests": [
+    {
+      "id": "req-001",
+      "method": "POST",
+      "endpoint": "https://api.example.com/data",
+      "headers": {
+        "Content-Type": "application/json",
+        "Accept": "application/json"
+      },
+      "body": {
+        "action": "create",
+        "data": {
+          "name": "Test Item",
+          "value": 123
+        }
+      }
+    },
+    {
+      "id": "req-002",
+      "method": "GET",
+      "endpoint": "https://api.example.com/items",
+      "headers": {
+        "Accept": "application/json"
+      },
+      "params": {
+        "limit": 10,
+        "offset": 0
+      }
+    },
+    {
+      "id": "req-003",
+      "method": "PUT",
+      "endpoint": "https://api.example.com/items/123",
+      "headers": {
+        "Content-Type": "application/json"
+      },
+      "body": {
+        "name": "Updated Item",
+        "status": "active"
+      }
+    }
+  ]
+}

@@ -1,0 +1,72 @@
+{
+  "description": "Sample webhook payloads for testing",
+  "payloads": [
+    {
+      "type": "simple",
+      "data": {
+        "name": "Test Event",
+        "message": "This is a simple test payload",
+        "timestamp": "2024-01-15T10:30:00Z"
+      }
+    },
+    {
+      "type": "notification",
+      "data": {
+        "title": "Alert: System Update",
+        "message": "The system will undergo maintenance at midnight.",
+        "priority": "high",
+        "tags": ["maintenance", "scheduled"],
+        "source": "monitoring-system"
+      }
+    },
+    {
+      "type": "data-sync",
+      "data": {
+        "operation": "sync",
+        "records": [
+          {
+            "id": "rec-001",
+            "name": "Record One",
+            "status": "active"
+          },
+          {
+            "id": "rec-002",
+            "name": "Record Two",
+            "status": "pending"
+          }
+        ],
+        "metadata": {
+          "source": "external-api",
+          "batchId": "batch-2024-001"
+        }
+      }
+    },
+    {
+      "type": "form-submission",
+      "data": {
+        "formId": "contact-form",
+        "fields": {
+          "firstName": "John",
+          "lastName": "Doe",
+          "email": "john.doe@example.com",
+          "message": "I would like to learn more about your services.",
+          "subscribe": true
+        },
+        "submittedAt": "2024-01-15T14:22:00Z"
+      }
+    },
+    {
+      "type": "pipeline-trigger",
+      "data": {
+        "action": "process",
+        "apiEndpoint": "https://jsonplaceholder.typicode.com/posts/1",
+        "method": "GET",
+        "options": {
+          "transform": true,
+          "store": true,
+          "notify": true
+        }
+      }
+    }
+  ]
+}

@@ -1,0 +1,47 @@
+# Secrets
+.env
+.env.local
+.env.*.local
+.env.production
+.env.staging
+.env.development
+
+# Runtime data
+logs/
+*.log
+npm-debug.log*
+
+# Cache from n8n
+cache/*
+!cache/.gitkeep
+
+# Workflow exports (contain real data)
+workflows/exports/*
+!workflows/exports/.gitkeep
+
+# Dependencies
+node_modules/
+
+# OS files
+.DS_Store
+.DS_Store?
+._*
+.Spotlight-V100
+.Trashes
+ehthumbs.db
+Thumbs.db
+
+# Editor
+.vscode/settings.json
+.idea/
+*.swp
+*.swo
+*~
+
+# Build
+dist/
+build/
+coverage/
+
+# AI Instructions (contains operational context)
+CLAUDE.md
